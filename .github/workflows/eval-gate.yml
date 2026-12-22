@@ -1,0 +1,40 @@
+name: Agent Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target release gate environment"
+        required: true
+        default: "staging"
+        type: choice
+        options: [staging, production]
+      candidate_model:
+        description: "Candidate Gemini model"
+        required: true
+        default: "gemini-2.5-flash"
+
+jobs:
+  eval-gate:
+    name: Multi-Step Gemini Release Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Agent Eval Release Gate
+        env:
+          EVAL_BASE_URL: ${{ vars.EVAL_HARNESS_URL || 'http://localhost:3000' }}
+        run: |
+          node cli/eval-cli.mjs run \
+            --dataset ds-cloud-ops-agent \
+            --baseline gemini-2.0-flash \
+            --candidate "${{ inputs.candidate_model || 'gemini-2.5-flash' }}" \
+            --env "${{ inputs.environment || 'staging' }}" \
+            --sha "${{ github.sha }}" \
+            --wait

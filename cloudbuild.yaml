@@ -1,0 +1,30 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - gcr.io/$PROJECT_ID/ai-eval-harness:$SHORT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - gcr.io/$PROJECT_ID/ai-eval-harness:$SHORT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ai-eval-harness
+      - --image=gcr.io/$PROJECT_ID/ai-eval-harness:$SHORT_SHA
+      - --region=us-central1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --set-env-vars=EVAL_BASE_URL=$_EVAL_BASE_URL,DEFAULT_JUDGE_MODEL=gemini-2.5-flash
+
+substitutions:
+  _EVAL_BASE_URL: https://ai-eval-harness.example.run.app
+
+images:
+  - gcr.io/$PROJECT_ID/ai-eval-harness:$SHORT_SHA

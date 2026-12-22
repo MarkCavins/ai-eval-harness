@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "outDir": ".test-dist",
+    "rootDir": "src/lib",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true
+  },
+  "include": [
+    "src/lib/types.ts",
+    "src/lib/db/seed.ts",
+    "src/lib/gemini/client.ts",
+    "src/lib/gemini/mock.ts",
+    "src/lib/grader/deterministic.ts",
+    "src/lib/grader/judge.ts",
+    "src/lib/grader/policy.ts",
+    "src/lib/orchestrator/runner.ts"
+  ]
+}

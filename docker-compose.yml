@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: evaluser
+      POSTGRES_PASSWORD: evalpassword
+      POSTGRES_DB: eval_harness
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evaluser -d eval_harness"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  eval-harness:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      EVAL_BASE_URL: http://localhost:3000
+      DATABASE_URL: postgresql://evaluser:evalpassword@postgres:5432/eval_harness
+      SQLITE_PATH: /app/data/eval-harness.sqlite
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEFAULT_BASELINE_MODEL: gemini-2.0-flash
+      DEFAULT_CANDIDATE_MODEL: gemini-2.5-flash
+      DEFAULT_JUDGE_MODEL: gemini-2.5-flash
+    volumes:
+      - eval_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  eval_data:
